@@ -1,0 +1,14 @@
+displayName: GitHub Actions OIDC Auth
+type: middleware
+
+import: github.com/cin-titus/traefik-gh-oidc
+
+summary: Validates GitHub Actions OIDC tokens (JWT) to protect Traefik routes.
+
+testData:
+  allowedRepos:
+    - your-org/your-repo
+  allowedBranches:
+    - refs/heads/main
+  headerName: Authorization
+  stripHeader: true
