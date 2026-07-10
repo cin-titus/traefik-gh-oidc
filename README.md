@@ -18,8 +18,10 @@ http:
         traefik-gh-oidc:
           allowedRepos:
             - your-org/your-repo
+            - your-org/*
           allowedBranches:
             - refs/heads/main
+            - refs/head/*
           stripHeader: true
 ```
 

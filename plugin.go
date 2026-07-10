@@ -171,14 +171,29 @@ func (g *GitHubOIDC) validate(token string) (*githubClaims, error) {
 	return &claims, nil
 }
 
+func matchesPattern(patterns []string, val string) bool {
+	for _, p := range patterns {
+		if p == val {
+			return true
+		}
+		if strings.HasSuffix(p, "/*") {
+			prefix := strings.TrimSuffix(p, "/*")
+			if strings.HasPrefix(val, prefix+"/") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (g *GitHubOIDC) authorize(c *githubClaims) error {
-	if len(g.cfg.AllowedRepos) > 0 && !contains(g.cfg.AllowedRepos, c.Repository) {
+	if len(g.cfg.AllowedRepos) > 0 && !matchesPattern(g.cfg.AllowedRepos, c.Repository) {
 		return fmt.Errorf("repository %q not in allowed list", c.Repository)
 	}
-	if len(g.cfg.AllowedOrgs) > 0 && !contains(g.cfg.AllowedOrgs, c.RepositoryOwner) {
+	if len(g.cfg.AllowedOrgs) > 0 && !matchesPattern(g.cfg.AllowedOrgs, c.RepositoryOwner) {
 		return fmt.Errorf("owner %q not in allowed list", c.RepositoryOwner)
 	}
-	if len(g.cfg.AllowedBranches) > 0 && !contains(g.cfg.AllowedBranches, c.Ref) {
+	if len(g.cfg.AllowedBranches) > 0 && !matchesPattern(g.cfg.AllowedBranches, c.Ref) {
 		return fmt.Errorf("ref %q not in allowed list", c.Ref)
 	}
 	return nil

@@ -717,3 +717,25 @@ func TestBase64URLDecode_Padding(t *testing.T) {
 		_ = fmt.Sprintf("%s.%s", input, hdr) // just ensure no panic
 	}
 }
+
+func TestWildcardRepo(t *testing.T) {
+	srv := jwksServer(t)
+	defer srv.Close()
+	cfg := plugin.CreateConfig()
+	cfg.AllowedRepos = []string{"cin-titus/*"}
+	h := newMiddleware(t, srv.URL, cfg)
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Authorization", makeToken(t, testKey, testKID, validClaims()))
+	assertStatus(t, h, req, http.StatusOK)
+}
+
+func TestWildcardRepo_Fail(t *testing.T) {
+	srv := jwksServer(t)
+	defer srv.Close()
+	cfg := plugin.CreateConfig()
+	cfg.AllowedRepos = []string{"other-org/*"}
+	h := newMiddleware(t, srv.URL, cfg)
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Authorization", makeToken(t, testKey, testKID, validClaims()))
+	assertStatus(t, h, req, http.StatusForbidden)
+}
